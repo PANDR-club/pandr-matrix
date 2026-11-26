@@ -1,5 +1,5 @@
 from rgbmatrix import RGBMatrix, RGBMatrixOptions
-
+flip = False
 # Options (the flags that we used in the examples)
 options = RGBMatrixOptions()
 options.rows = 64
@@ -9,6 +9,8 @@ options.parallel = 1
 options.hardware_mapping = 'adafruit-hat-pwm'
 options.gpio_slowdown = 4
 options.pwm_bits = 11
-
-rgbMatrix = RGBMatrix(options=options)
+options.brightness = 70
+if flip: options.pixel_mapper_config = "Rotate:180"
+  rgbMatrix = RGBMatrix(options=options)
 canvas = rgbMatrix.CreateFrameCanvas()
+

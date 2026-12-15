@@ -1,0 +1,77 @@
+Pandr Matrix - Test Status
+=========================
+
+Pi walkthrough
+--------------
+
+Passed:
+- App startup, initial logo, and clock.
+- Home announcement entry, on-screen keyboard typing, and matrix submission.
+- Keyboard Backspace, Space, Hide, and reopen behavior.
+- BaseN Binary, Hexadecimal, and Decimal selection/output; enlarged dropdown
+  options are now easy to tap.
+- Text Reveal animation.
+- Logo tile.
+- Brightness minus/plus controls; matrix remains responsive.
+- Weather display.
+- Screensaver display and returning to Clock.
+- Mr. Price image and returning to Clock.
+- Pomodoro countdown and stop.
+- Countdown timer and recovery.
+- Stopwatch start, stop, and reset.
+- Timer Back and Close navigation.
+- Pomodoro Close navigation.
+- Clear Matrix and restoring Clock.
+- Power Off button.
+- About 25 hours of continuous operation; app remained functional and the Pi
+  was only slightly warm.
+
+Remaining tests and follow-ups
+------------------------------
+
+- After the next restart, check whether the two dim green matrix pixels return.
+  Their cause is unknown; investigate only if they reappear.
+- New shutdown observation: pressing Power Off showed a single cyan-green
+  pixel near the bottom of the matrix. After the Pi completed shutdown, it
+  moved upward by about 5-10 pixels and remained visible. The artifact has
+  involved only one or two pixels. This may be residual panel state or a
+  hardware/connection issue; cause is unknown. The latest report is that one
+  pixel appears only after shutdown and disappears when matrix power is cut.
+  It is also visible again when matrix power returns, before the Pi begins
+  booting. The shutdown-cleanup change has not yet been copied to the Pi, so
+  this observation is from the old shutdown path. The last frame may not be
+  cleared before the worker exits; cause remains unconfirmed.
+- Hardware inspection identified the board as an Adafruit RGB Matrix Bonnet
+  for Raspberry Pi; no PoE HAT is installed, and no bent pins were seen. The
+  Pi's 4-pin PoE header appears to create a gap under one side of the bonnet.
+  The user found photos of this bonnet fitted with an approximately 2 mm gap,
+  which may be intentional clearance for the PoE header; the gap alone does
+  not establish that the bonnet is incorrectly seated. Do not force it flush;
+  ensure the GPIO connector is aligned and engaged and the bonnet does not
+  press on the PoE pins.
+- Successful hardware retest: with the bonnet installed, the Pi boots and the
+  matrix works after connecting the matrix power and ribbon cable. The earlier
+  blank display occurred while those connections were missing. The
+  approximately 2 mm clearance appears compatible with this setup.
+- A red-flashing/no-boot observation was reported during earlier bonnet
+  handling but was not reproduced in the successful retest; its cause is
+  unconfirmed. Always shut down and disconnect both Pi and matrix power before
+  reseating the bonnet or matrix cable.
+- The UI shutdown path now stops the matrix worker before invoking system
+  shutdown; the worker's interrupt handler clears the panel. This software
+  change still needs to be copied to the Pi and tested.
+- Brightness controls work. Earlier logs showed a permission error writing
+  `matrix/brightness.tmp`; confirm the setting persists after restart and check
+  for new save errors. Correct app-directory permissions if needed.
+
+Resolved startup history
+------------------------
+
+- The worker now falls back to system Python when the UI virtualenv cannot
+  import `rgbmatrix` and Pillow. The Pi app starts and the matrix features
+  tested above work.
+- Earlier logs also included a zero-width space syntax error and an attempted
+  GUI launch without a display. Neither has appeared during the current
+  walkthrough.
+- Earlier unknown commands `timer` and `colock` were logged. Current UI
+  feature tests pass; the source of those old commands is unknown.
